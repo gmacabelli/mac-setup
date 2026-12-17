@@ -1,6 +1,6 @@
 # Guia Multi-Agente — Setup MAC
 
-Como usar o pool de 7 agentes (4 livres + 3 em rotação) no Orca / Cursor / Codex / Antigravity / OpenCode.
+Como usar o pool de 6 agentes (4 disponíveis + 2 em rotação) no Orca / Cursor / Codex / Antigravity / OpenCode.
 
 ---
 
@@ -39,7 +39,7 @@ Se aceitar custom endpoint:
 - `nemotron-local/nemotron-3-ultra-free`
 - `nvidia/nemotron-3.5-super-vl:free`
 
-### C. Cursor só como editor
+### C. Cursor só como editor ✅ ATIVA (até 20/12)
 Código no Cursor, LLM via terminal/Orca (Codex, Antigravity, OpenCode)
 
 ### D. Adicionar pagamento
@@ -116,4 +116,4 @@ agent-team post nemotron "msg"
 
 - **20/12 04:00** — Claude renova (revalidator loga ✅)
 - **Diário 04:00** — Grok check (revalidator loga ✅)
-- **Cursor** — teste "Other Models" quando quiser; se funcionar, vira 5º worker livre
+- **Cursor** — Rota C (só editor) até 20/12; revisitar nessa data, se "Other Models" free funcionar vira 5º worker livre
