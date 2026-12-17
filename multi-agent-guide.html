@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia Multi-Agente — Setup MAC</title>
+<style>
+:root {
+  --bg:#0b0d12; --fg:#e8e8e8; --muted:#8a8a8a;
+  --card:#14171f; --border:#2a2f3a;
+  --accent:#00d4aa; --accent-dim:#00d4aa33;
+  --warn:#ffb800; --err:#ff4d6a; --info:#4da6ff;
+  --code:#1e222a; --code-fg:#c8d4e8;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "Monaco", monospace;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--font-sans); background:var(--bg); color:var(--fg); line-height:1.6; min-height:100vh; padding:40px 20px; }
+.container { max-width:1100px; margin:0 auto; }
+h1 { font-size:clamp(28px,5vw,42px); font-weight:700; letter-spacing:-0.02em; margin-bottom:8px; background:linear-gradient(135deg,var(--fg),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.subtitle { color:var(--muted); font-size:18px; margin-bottom:40px; }
+.badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; }
+.badge-free { background:var(--accent-dim); color:var(--accent); }
+.badge-paid { background:#ffb80022; color:var(--warn); }
+.badge-wait { background:#ff4d6a22; color:var(--err); }
+.section { margin-bottom:48px; }
+.section-title { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:600; margin-bottom:20px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.section-title::before { content:""; width:4px; height:24px; background:var(--accent); border-radius:2px; }
+.grid { display:grid; gap:16px; }
+.grid-4 { grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+.grid-2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; transition:border-color .2s, box-shadow .2s; }
+.card:hover { border-color:var(--accent); box-shadow:0 8px 32px rgba(0,212,170,0.08); }
+.card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.card-title { font-size:16px; font-weight:600; }
+.card-model { font-family:var(--font-mono); font-size:11px; color:var(--muted); }
+.agent-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.agent-row:last-child { border-bottom:none; }
+.agent-avatar { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:#0b0d12; }
+.agent-info { flex:1; }
+.agent-name { font-weight:600; }
+.agent-desc { font-size:13px; color:var(--muted); margin-top:2px; }
+.cmd-box { background:var(--code); border:1px solid var(--border); border-radius:8px; padding:14px 16px; font-family:var(--font-mono); font-size:13px; color:var(--code-fg); overflow-x:auto; margin:12px 0; position:relative; }
+.cmd-box::before { content:"$"; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--accent); }
+.cmd-box code { padding-left:18px; display:block; }
+.flow-step { display:flex; gap:16px; padding:16px 0; position:relative; }
+.flow-step:not(:last-child)::before { content:""; position:absolute; left:22px; top:56px; bottom:-16px; width:2px; background:linear-gradient(180deg,var(--accent),var(--border)); }
+.flow-num { width:44px; height:44px; border-radius:50%; background:var(--accent); color:#0b0d12; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; flex-shrink:0; z-index:1; }
+.flow-content { flex:1; padding-top:4px; }
+.flow-title { font-weight:600; font-size:15px; }
+.flow-desc { color:var(--muted); font-size:13px; margin-top:4px; }
+.flow-cmd { margin-top:8px; }
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+.legend-item { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+.legend-dot { width:10px; height:10px; border-radius:50%; }
+.timeline { display:grid; grid-template-columns:120px 1fr; gap:8px 24px; font-size:14px; }
+.timeline-date { color:var(--muted); font-family:var(--font-mono); font-size:12px; text-align:right; }
+.timeline-event { color:var(--fg); }
+.timeline-event strong { color:var(--accent); }
+.note { background:var(--accent-dim); border:1px solid var(--accent); border-radius:8px; padding:16px; margin-top:24px; font-size:14px; }
+.note strong { color:var(--accent); }
+.print-btn { position:fixed; bottom:24px; right:24px; background:var(--card); border:1px solid var(--border); color:var(--fg); padding:12px 20px; border-radius:10px; cursor:pointer; font-family:var(--font-sans); font-size:14px; display:flex; align-items:center; gap:8px; transition:all .2s; z-index:100; }
+.print-btn:hover { background:var(--accent); color:#0b0d12; border-color:var(--accent); }
+@media print { .print-btn { display:none; } body { padding:0; background:white; color:black; } .card { break-inside:avoid; box-shadow:none; border:1px solid #ddd; } }
+@media (max-width:640px) { .timeline { grid-template-columns:1fr; } .timeline-date { text-align:left; margin-bottom:-8px; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Guia Multi-Agente — Setup MAC</h1>
+<p class="subtitle">Como usar o pool de 6 agentes (4 disponíveis + 2 em rotação) no Orca / Cursor / Codex / Antigravity / OpenCode</p>
+</header>
+
+<section class="section">
+<h2 class="section-title">Agentes Disponíveis Hoje</h2>
+<div class="grid grid-4">
+<article class="card">
+<div class="card-header"><span class="card-title">Codex</span><span class="badge badge-free">Grátis</span></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Worker principal — código, refatoração, testes, Git, Next.js, Playwright</p>
+<div class="card-model">gpt-5.3-codex-high (assinatura)</div>
+</article>
+<article class="card">
+<div class="card-header"><span class="card-title">Antigravity</span><span class="badge badge-free">Grátis</span></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">UI/Design — CSS, Tailwind, design system, acessibilidade, QA visual</p>
+<div class="card-model">gemini-4-neon-high (pool Gemini)</div>
+</article>
+<article class="card">
+<div class="card-header"><span class="card-title">OpenCode</span><span class="badge badge-free">Grátis</span></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Coordenação, automações, triagem, inventários, tasks paralelas</p>
+<div class="card-model">nemotron-3-ultra-free (OpenRouter :free)</div>
+</article>
+<article class="card">
+<div class="card-header"><span class="card-title">DeepSeek DSH</span><span class="badge badge-paid">Pago*</span></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Raciocínio profundo, arquitetura, debug complexo, decisões difíceis</p>
+<div class="card-model">deepseek-v4-pro-0813 (OpenRouter $0.66/$1.98)</div>
+</article>
+</div>
+<p style="font-size:13px;color:var(--muted);margin-top:12px">* Já autorizado via <code>--permitir-pago</code>. Claude e Grok renovam automaticamente (ver timeline).</p>
+</section>
+
+<section class="section">
+<h2 class="section-title">Agentes em Rotação (Auto-Revalidação Ativa)</h2>
+<div class="grid grid-2">
+<article class="card">
+<div class="card-header"><span class="card-title">Claude Code</span><span class="badge badge-wait">Aguardando</span></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:12px">Planejar, arquitetura, raciocínio, implementação complexa</p>
+<div class="timeline">
+<span class="timeline-date">Renovação</span><span class="timeline-event"><strong>20/12/2026 04:00</strong> (America/Sao_Paulo) — cota semanal</span>
+<span class="timeline-date">Check</span><span class="timeline-event">A cada 30 min via LaunchAgent</span>
+</div>
+</article>
+<article class="card">
+<div class="card-header"><span class="card-title">Grok</span><span class="badge badge-wait">Aguardando</span></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:12px">Contexto longo, raciocínio, implementação</p>
+<div class="timeline">
+<span class="timeline-date">Check</span><span class="timeline-event">Diário às 04:00 — saldo pode renovar a qualquer momento</span>
+<span class="timeline-date">Check</span><span class="timeline-event">A cada 30 min via LaunchAgent</span>
+</div>
+</article>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Cursor — Editor (LLM bloqueado sem pagamento)</h2>
+<div class="card">
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Modelo atual <code>gpt-5.3-codex</code> exige billing. 3 opções imediatas:</p>
+<div class="grid grid-2" style="margin-top:16px">
+<article class="card" style="background:var(--accent-dim);border-color:var(--accent)">
+<div class="card-title">A. Trocar p/ "Other Models"</div>
+<p style="font-size:13px;color:var(--muted);margin-top:8px">⌘⇧P → "Cursor: Select Model" → Other Models → procurar tier grátis</p>
+</article>
+<article class="card" style="background:#4da6ff22;border-color:var(--info)">
+<div class="card-title">B. OpenRouter free no Cursor</div>
+<p style="font-size:13px;color:var(--muted);margin-top:8px">Se aceitar custom endpoint: <code>z-ai/glm-5.3:free</code>, <code>nemotron-local/nemotron-3-ultra-free</code>, <code>nvidia/nemotron-3.5-super-vl:free</code></p>
+</article>
+<article class="card" style="background:#ffb80022;border-color:var(--warn)">
+<div class="card-title">C. Cursor só como editor</div>
+<p style="font-size:13px;color:var(--muted);margin-top:8px">Código no Cursor, LLM via terminal/Orca (Codex, Antigravity, OpenCode)</p>
+</article>
+<article class="card">
+<div class="card-title">D. Adicionar pagamento</div>
+<p style="font-size:13px;color:var(--muted);margin-top:8px">Settings → Account → Billing → cartão</p>
+</article>
+</div>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Como Despachar Tarefas (Manual — Roteamento Explícito)</h2>
+<div class="flow-step">
+<div class="flow-num">1</div>
+<div class="flow-content">
+<div class="flow-title">Identifique o tipo da tarefa</div>
+<div class="flow-desc">Use a tabela abaixo para classificar</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="flow-num">2</div>
+<div class="flow-content">
+<div class="flow-title">Execute o comando correspondente</div>
+<div class="flow-cmd"><div class="cmd-box"><code>agent-team run --tipo &lt;TIPO&gt; "sua tarefa em linguagem natural"</code></div></div>
+</div>
+</div>
+<div class="flow-step">
+<div class="flow-num">3</div>
+<div class="flow-content">
+<div class="flow-title">Home (esta aba) coordena</div>
+<div class="flow-desc">Worker executa → devolve branch/status/resultado → Home faz merge → próxima tarefa</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="flow-num">4</div>
+<div class="flow-content">
+<div class="flow-title">Valide se necessário</div>
+<div class="flow-desc"><code>agent-team ask claude "revise esta PR"</code> ou <code>agent-team ask codex "teste isso"</code></div>
+</div>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Tabela de Roteamento — Qual <code>--tipo</code> Usar</h2>
+<div class="card" style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:14px">
+<thead>
+<tr style="border-bottom:1px solid var(--border);text-align:left">
+<th style="padding:12px 16px;font-weight:600">Se a tarefa contém…</th><th style="padding:12px 16px;font-weight:600">Tipo</th><th style="padding:12px 16px;font-weight:600">Agente</th><th style="padding:12px 16px;font-weight:600">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:12px 16px"><code>corrigir, ajustar, bug, typo, refatorar pequeno</code></td><td style="padding:12px 16px;font-family:var(--font-mono);color:var(--accent)">implementar</td><td style="padding:12px 16px">Codex / OpenCode</td><td style="padding:12px 16px;color:var(--muted)">"corrigir leak no auth middleware"</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:12px 16px"><code>criar, implementar, build, feature, componente</code></td><td style="padding:12px 16px;font-family:var(--font-mono);color:var(--accent)">implementar</td><td style="padding:12px 16px">Codex / OpenCode</td><td style="padding:12px 16px;color:var(--muted)">"criar hook useDebounce com testes"</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:12px 16px"><code>arquitetura, design, escolher stack, tradeoff, ADR</code></td><td style="padding:12px 16px;font-family:var(--font-mono);color:var(--info)">planejar</td><td style="padding:12px 16px">Claude / Codex</td><td style="padding:12px 16px;color:var(--muted)">"comparar Prisma vs Drizzle pro projeto"</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:12px 16px"><code>UI, CSS, Tailwind, design system, acessibilidade</code></td><td style="padding:12px 16px;font-family:var(--font-mono);color:var(--accent)">ui</td><td style="padding:12px 16px">Antigravity</td><td style="padding:12px 16px;color:var(--muted)">"refatorar design tokens p/ Tailwind v4"</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:12px 16px"><code>por que, analisar, comparar, otimizar, debug profundo</code></td><td style="padding:12px 16px;font-family:var(--font-mono);color:var(--warn)">raciocinio</td><td style="padding:12px 16px">DSH (--permitir-pago)</td><td style="padding:12px 16px;color:var(--muted)">"por que LCP está 4.2s no dashboard"</td></tr>
+<tr><td style="padding:12px 16px"><code>testes, cobertura, TDD, e2e</code></td><td style="padding:12px 16px;font-family:var(--font-mono);color:var(--accent)">implementar</td><td style="padding:12px 16px">Codex / OpenCode</td><td style="padding:12px 16px;color:var(--muted)">"aumentar cobertura de auth p/ 90%"</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Comandos Úteis</h2>
+<div class="grid grid-2">
+<article class="card">
+<div class="card-title">Despachar &amp; Consultar</div>
+<div class="cmd-box"><code>agent-team run --tipo implementar "tarefa"</code></div>
+<div class="cmd-box"><code>agent-team run --tipo planejar "tarefa"</code></div>
+<div class="cmd-box"><code>agent-team run --tipo ui "tarefa"</code></div>
+<div class="cmd-box"><code>agent-team run --tipo raciocinio --permitir-pago "tarefa"</code></div>
+<div class="cmd-box"><code>agent-team ask claude "pergunta"</code></div>
+<div class="cmd-box"><code>agent-team ask codex "pergunta"</code></div>
+<div class="cmd-box"><code>agent-team ask nemotron "pergunta"</code></div>
+<div class="cmd-box"><code>agent-team ask deepseek-r1 "pergunta"</code></div>
+</article>
+<article class="card">
+<div class="card-title">Status &amp; Logs</div>
+<div class="cmd-box"><code>agent-team status</code></div>
+<div class="cmd-box"><code>tail -f ~/.claude/handoffs/MAC\ SETUP/revalidator.log</code></div>
+<div class="cmd-box"><code>orca agent list --json</code></div>
+<div class="cmd-box"><code>orca agent send &lt;id&gt; "prompt"</code></div>
+<div class="cmd-box"><code>agent-team handoff nemotron "estado"</code></div>
+<div class="cmd-box"><code>agent-team post nemotron "msg"</code></div>
+</article>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Regras de Ouro (Anti-Paralelismo Orca)</h2>
+<ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;list-style:none">
+<li class="card" style="border-left:3px solid var(--accent)"><strong>1 Home apenas</strong> — esta aba coordena/faz merge</li>
+<li class="card" style="border-left:3px solid var(--info)"><strong>1 worker por item</strong> — nunca 2 no mesmo checkout</li>
+<li class="card" style="border-left:3px solid var(--warn)"><strong>Pare o anterior</strong> — <code>orchestration worker-stop</code> antes de passar bastão</li>
+<li class="card" style="border-left:3px solid var(--err)"><strong>Comente estado</strong> — branch, uncommitted, próximo passo no item</li>
+<li class="card" style="border-left:3px solid #888"><strong>Não confunda créditos</strong> — ElevenLabs ≠ cota de IA</li>
+</ul>
+</section>
+
+<div class="note">
+<strong>📌 Próximos marcos automáticos</strong><br>
+• <strong>20/12 04:00</strong> — Claude renova (revalidator loga ✅)<br>
+• <strong>Diário 04:00</strong> — Grok check (revalidator loga ✅)<br>
+• <strong>Cursor</strong> — teste "Other Models" quando quiser; se funcionar, vira 5º worker livre
+</div>
+
+<button class="print-btn" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+</div>
+<script>
+document.addEventListener('keydown',(e)=>{if(e.metaKey&&e.key==='p'){e.preventDefault();window.print();}});
+</script>
+</body>
+</html>
