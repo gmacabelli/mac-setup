@@ -1,0 +1,15 @@
+{
+  "name": "mac-setup-guide-scripts",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build-guide.js",
+    "update-badges": "node update-badges.js",
+    "dev": "node build-guide.js && node update-badges.js"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0",
+    "markdown-it-anchor": "^9.0.1",
+    "markdown-it-attrs": "^4.2.0"
+  }
+}
